@@ -57,6 +57,10 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
 
   publish:
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
     needs: deliver
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -69,13 +73,14 @@ jobs:
         github.event.workflow_run.path == '.github/workflows/ci.yml' &&
         github.event.workflow_run.repository.id == github.repository_id &&
         github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/production-sentry-prebuilt.yml@main
+    uses: tsilva/.github/.github/workflows/production-sentry-fleet-prebuilt.yml@f201aa52fd38341a442cfd57744129c4dfc2114e
     with:
       project_id: prj_IQMwNukbxGXroHZESU9IbDFJbkQN
       project_name: aipit
       production_domains: '["aipit.tsilva.eu"]'
       public_environment: '["NEXT_PUBLIC_GA_MEASUREMENT_ID","NEXT_PUBLIC_SENTRY_DSN","NEXT_PUBLIC_SITE_URL"]'
+      inject_browser_maps: true
+      next_server_maps: true
       promote: ${{ !inputs.stage_prebuilt }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

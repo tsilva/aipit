@@ -71,8 +71,7 @@ and [retrieving an exact event](https://docs.sentry.io/api/events/retrieve-an-ev
 ## Migration verification on 2026-10-06
 
 Separate `aipit-development-build` and `aipit-production-build` organization tokens
-with `org:ci` are stored in the corresponding Infisical environments. These tokens
-only support builds/uploads; the receipt lookup uses a separately authorized read token.
+with `org:ci` were used for this verification. The current [Production delivery workflow](production-delivery.md) uses the central upload credential. Receipt lookup uses a separate read token.
 
 The runtime hooks now live in `src`, alongside `src/app`. The deployed protected
 `POST /api/sentry-smoke` endpoint checks a private `x-sentry-smoke-token` header,
@@ -90,4 +89,4 @@ a separately generated browser exception. Browser capture still requires user co
 
 The prior audit above describes the old deployment and has been superseded by this
 received-event check. Local capture remains opt-in with `NEXT_PUBLIC_SENTRY_ENABLED=true`;
-source-map uploads run in hosted Vercel builds.
+the Production upload runs in the trusted GitHub Actions job.

@@ -1,3 +1,5 @@
+import { isAbsolute, resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import { resolveAppEnv } from "./src/lib/env";
@@ -13,7 +15,8 @@ const isProduction = process.env.NODE_ENV === "production";
 const appEnv = resolveAppEnv();
 const sentryBuildConfig = resolveSentryBuildConfig();
 const isHostedBuild = process.env.VERCEL === "1" && Boolean(process.env.VERCEL_DEPLOYMENT_ID);
-const hasSentryBuildUpload = isHostedBuild && hasSentryBuildUploadConfig();
+const handoffSourceMaps = process.env.SENTRY_MAP_HANDOFF === "true";
+const hasSentryBuildUpload = isHostedBuild && !handoffSourceMaps && hasSentryBuildUploadConfig();
 const sentryValidation = validateSentryProductionConfig();
 
 if (isHostedBuild && sentryValidation.errors.length > 0) {
@@ -56,8 +59,24 @@ const contentSecurityPolicy = [
   .filter(Boolean)
   .join("; ");
 
+async function injectServerDebugIds({ distDir }: { distDir: string }) {
+  const cli = process.env.SENTRY_HANDOFF_CLI;
+  if (!cli || !isAbsolute(cli)) {
+    throw new Error("Missing the verified Sentry CLI for the source-map handoff.");
+  }
+  execFileSync(cli, ["sourcemaps", "inject", "."], {
+    cwd: resolve(distDir, "server"),
+    env: { HOME: process.env.RUNNER_TEMP, NODE_ENV: "production" },
+    stdio: "inherit",
+  });
+}
+
 const nextConfig: NextConfig = {
-  compiler: isProduction ? { define: { __SENTRY_DEBUG__: false } } : undefined,
+  productionBrowserSourceMaps: handoffSourceMaps,
+  compiler: {
+    ...(isProduction ? { define: { __SENTRY_DEBUG__: false } } : {}),
+    ...(handoffSourceMaps ? { runAfterProductionCompile: injectServerDebugIds } : {}),
+  },
   distDir: process.env.NODE_ENV === "development" ? `.next-dev-${process.pid}` : ".next",
   env: resolveSentryClientBuildEnv({
     NEXT_PUBLIC_SENTRY_DSN: appEnv.publicSentryDsn,
@@ -67,6 +86,7 @@ const nextConfig: NextConfig = {
     SENTRY_ENVIRONMENT: process.env.SENTRY_ENVIRONMENT,
   }),
   turbopack: {
+    ...(handoffSourceMaps ? { debugIds: true } : {}),
     root: process.cwd(),
   },
   async headers() {
@@ -99,9 +119,9 @@ export default withSentryConfig(nextConfig, {
     disableSentryConfig: !isHostedBuild,
     treeshake: { removeDebugLogging: true },
   },
-  useRunAfterProductionCompileHook: isHostedBuild ? undefined : false,
+  useRunAfterProductionCompileHook: isHostedBuild && !handoffSourceMaps ? undefined : false,
   ...sentryBuildConfig,
-  authToken: isHostedBuild ? sentryBuildConfig.authToken : undefined,
+  authToken: hasSentryBuildUpload ? sentryBuildConfig.authToken : undefined,
   silent: !isHostedBuild,
   sourcemaps: {
     disable: !hasSentryBuildUpload,
