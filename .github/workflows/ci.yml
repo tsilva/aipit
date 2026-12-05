@@ -20,7 +20,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: tsilva/.github/.github/actions/setup-node-npm@03ec8cb8fd2ec391e504be05c9278c934937471c
+      - uses: tsilva/.github/.github/actions/setup-node-npm@0838d117e99dd59e0b4c6cf1764ddbb949bb0415
         with:
           node-version: "20"
           cache-dependency-path: package-lock.json
