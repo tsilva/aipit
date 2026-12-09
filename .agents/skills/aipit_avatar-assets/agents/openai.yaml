@@ -1,0 +1,4 @@
+interface:
+  display_name: "aipit: Avatar Assets"
+  short_description: "Generate, repair, and audit aipit avatar media"
+  default_prompt: "Use $aipit_avatar-assets to generate, fix, or audit aipit avatar assets, including sourced still portraits, speaking clips, attribution, validation, and preset avatarUrl/speakingAvatarUrl wiring."

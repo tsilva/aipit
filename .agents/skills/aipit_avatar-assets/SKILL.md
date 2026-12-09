@@ -40,7 +40,7 @@ The preferred repair path for non-square, low-resolution, or weakly framed still
 Run the bundled fixer:
 
 ```bash
-node .codex/skills/aipit_avatar-assets/scripts/square-avatar-image.mjs \
+node .agents/skills/aipit_avatar-assets/scripts/square-avatar-image.mjs \
   --preset-id <preset-id> \
   --avatar <avatar-path>
 ```
@@ -72,7 +72,7 @@ node scripts/generate-avatar-asset-versions.mjs
 Run the bundled generator:
 
 ```bash
-node .codex/skills/aipit_avatar-assets/scripts/generate-speaking-avatar.mjs \
+node .agents/skills/aipit_avatar-assets/scripts/generate-speaking-avatar.mjs \
   --preset-id <preset-id> \
   --avatar <avatar-path>
 ```
@@ -109,8 +109,8 @@ If preset source files were rewired, also run:
 
 ```bash
 node scripts/generate-avatar-asset-versions.mjs
-npm run test -- src/lib/avatar-assets.test.ts
-npm run lint
-npm run typecheck
-npm run test
+pnpm test src/lib/avatar-assets.test.ts
+pnpm lint
+pnpm typecheck
+pnpm test
 ```

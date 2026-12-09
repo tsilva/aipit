@@ -33,11 +33,11 @@ Read [references/project-notes.md](references/project-notes.md) before editing i
    - `recommendedModel: OPENROUTER_MODEL_COMBATIVE`
    - `searchTerms` with accented and unaccented variants where relevant
    - `characterProfile` fields filled with a concrete speaking style, perspective, and guardrails
-5. If the user wants avatars or the change would be incomplete without one, follow `.codex/skills/aipit_avatar-assets/SKILL.md` for still or speaking avatar work.
+5. If the user wants avatars or the change would be incomplete without one, follow `.agents/skills/aipit_avatar-assets/SKILL.md` for still or speaking avatar work.
 6. Keep avatar attribution in sync through the aipit_avatar-assets workflow.
 7. Make sure the preset appears in at least one relevant entry in `src/lib/starter-bundles.ts`; if no suitable bundle exists, add one instead of leaving the preset unreachable from starter debates.
 8. Add or extend a focused test in `src/lib/pit.test.ts` so the new preset is reachable via search and accent-insensitive matching where relevant.
-9. Run `npm run lint` and `npm test`.
+9. Run `pnpm lint` and `pnpm test`.
 
 ## Preset Rules
 
@@ -60,10 +60,10 @@ Read [references/project-notes.md](references/project-notes.md) before editing i
 Always finish with:
 
 ```bash
-npm run lint
-npm test
+pnpm lint
+pnpm test
 ```
 
 If tests fail on starter-bundle coverage, update `src/lib/starter-bundles.ts` instead of treating that as unrelated fallout.
 
-If avatar assets were added, also run the validation from `.codex/skills/aipit_avatar-assets/SKILL.md`.
+If avatar assets were added, also run the validation from `.agents/skills/aipit_avatar-assets/SKILL.md`.
