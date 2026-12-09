@@ -18,12 +18,13 @@ snapshot.
 
 ## Run locally
 
-Use the Node.js and npm versions listed in the
+Use the Node.js and pnpm versions listed in the
 [development guide](docs/development.md#install). From a checkout:
 
 ```bash
-npm ci
-npm run dev -- --port auto
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm dev --port auto
 ```
 
 Open the printed URL. See the [development guide](docs/development.md) for

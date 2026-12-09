@@ -56,9 +56,14 @@ const contentSecurityPolicy = [
   .filter(Boolean)
   .join("; ");
 
+const vaultTsconfig = process.env.AGENTBRIDGE_VAULT_TSCONFIG;
+const useVaultTsconfig = process.env.NODE_ENV === "development" && !process.env.VERCEL_ENV
+  && typeof vaultTsconfig === "string" && /^\.tsconfig\.runbox-[0-9]+\.json$/.test(vaultTsconfig);
+
 const nextConfig: NextConfig = {
   compiler: isProduction ? { define: { __SENTRY_DEBUG__: false } } : undefined,
-  distDir: process.env.NODE_ENV === "development" ? `.next-dev-${process.pid}` : ".next",
+  typescript: { tsconfigPath: useVaultTsconfig ? vaultTsconfig : "tsconfig.json" },
+  distDir: process.env.NODE_ENV === "development" ? (process.env.NEXT_DEV_OUTPUT_DIR || `.next-dev-${process.pid}`) : ".next",
   env: resolveSentryClientBuildEnv({
     NEXT_PUBLIC_SENTRY_DSN: appEnv.publicSentryDsn,
     SENTRY_DSN: appEnv.sentryDsn,

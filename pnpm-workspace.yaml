@@ -1,0 +1,16 @@
+minimumReleaseAge: 10080
+blockExoticSubdeps: true
+ignoreScripts: true
+# Preserve the approved exception for this exact security patch.
+minimumReleaseAgeExclude:
+  - source-map-js@1.2.2
+overrides:
+  "eslint-plugin-react-hooks": "7.0.1"
+  "eslint-plugin-react-hooks>zod": "4.6.6"
+  "source-map-js": "1.2.2"
+  "@next/eslint-plugin-next>fast-glob": "npm:tinyglobby@0.2.15"
+  "fast-uri": "3.1.9"
+  "vite": "8.3.3"
+  "zod@>=4 <4.6.6": "4.6.6"
+  "glob@>=9 <14.0.2": "14.0.2"
+  "minimatch@>=7 <11.0.1": "11.0.1"

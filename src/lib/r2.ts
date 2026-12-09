@@ -1,4 +1,5 @@
 import { createHash, createHmac } from "node:crypto";
+import { createVaultR2 } from "./vault-r2.mjs";
 
 type R2Config = {
   accountId: string;
@@ -161,6 +162,9 @@ export async function putR2Object({
   contentType: string;
   signal?: AbortSignal;
 }): Promise<void> {
+  if (process.env.AIPIT_STORAGE_TRANSPORT !== undefined) {
+    return createVaultR2().put({ key, body, contentType }, signal);
+  }
   const config = resolveR2Config();
   const url = buildObjectUrl(config, key);
   const headers = buildAuthorizationHeader({
@@ -193,6 +197,7 @@ export async function getR2ObjectText({
   key: string;
   signal?: AbortSignal;
 }): Promise<string | null> {
+  if (process.env.AIPIT_STORAGE_TRANSPORT !== undefined) return createVaultR2().get(key, signal);
   const config = resolveR2Config();
   const url = buildObjectUrl(config, key);
   const emptyPayloadHash = hashSha256Hex("");
@@ -224,6 +229,7 @@ export async function getR2ObjectText({
 }
 
 export function buildR2ObjectKey(slug: string): string {
+  if (process.env.AIPIT_STORAGE_TRANSPORT !== undefined) return createVaultR2().key(slug);
   const config = resolveR2Config();
   return `${config.objectPrefix}${slug}.json`;
 }

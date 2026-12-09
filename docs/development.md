@@ -2,30 +2,30 @@
 
 ## Install
 
-Requires Node.js 20.17+ (20.x) or 22.9+ and npm 11.16.0, pinned in `package.json`.
+Requires Node.js 20.19+ (20.x) or 22.12+ and pnpm 10.34.9, pinned in `package.json`.
 
 ```bash
 git clone https://github.com/tsilva/aipit.git
 cd aipit
-npm install --global "$(node -p "require('./package.json').packageManager")" --ignore-scripts
-npm ci
-npm run dev -- --port auto
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm dev --port auto
 ```
 
-Use `npm ci` to install the committed `package-lock.json`; use `npm install` when intentionally updating dependencies. `.npmrc` enforces a seven-day minimum release age for dependency resolution and disables installation lifecycle scripts. CI uses the same pinned npm version and explicitly installs the Playwright browser separately.
+Use `pnpm install --frozen-lockfile` for the committed lockfile and `pnpm install` when intentionally updating dependencies. `pnpm-workspace.yaml` requires a seven-day minimum release age, blocks exotic transitive sources, and disables installation lifecycle scripts. CI installs the Playwright browser explicitly.
 
 Debates use the server’s configured model provider. Personal OpenRouter keys are no longer accepted or saved. Same-origin checks, rate limits, model allowlisting, and payload caps apply to every request.
 
 ## Commands
 
 ```bash
-npm run dev -- --port auto
-npm run build         # generate avatar asset versions and build production output
-npm run start         # serve the production build
-npm run lint          # run ESLint
-npm run typecheck     # run TypeScript checks
-npm run test          # run Vitest tests
-npm run test:e2e      # run Playwright tests
+pnpm dev --port auto
+pnpm build         # generate avatar asset versions and build production output
+pnpm start         # serve the production build
+pnpm lint          # run ESLint
+pnpm typecheck     # run TypeScript checks
+pnpm test          # run Vitest tests
+pnpm test:e2e      # run Playwright tests
 ```
 
 Local builds skip Sentry source-map uploads. Hosted Vercel builds handle uploads.

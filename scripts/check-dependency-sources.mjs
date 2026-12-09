@@ -1,8 +1,10 @@
 import fs from "node:fs";
+import { load } from "js-yaml";
 
 const manifest = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const lock = JSON.parse(fs.readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+const lock = load(fs.readFileSync(new URL("../pnpm-lock.yaml", import.meta.url), "utf8"));
 const forbiddenSpec = /^(?:git(?:\+[^:]+)?|https?|file|link|workspace|github|gitlab|bitbucket|npm):|\.(?:tgz|tar\.gz)(?:$|#)/i;
+const registryPackage = /^(@[^/@]+\/)?[^/@]+@\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/;
 
 for (const section of ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]) {
   for (const [name, spec] of Object.entries(manifest[section] ?? {})) {
@@ -12,9 +14,13 @@ for (const section of ["dependencies", "devDependencies", "optionalDependencies"
   }
 }
 
-for (const [path, entry] of Object.entries(lock.packages ?? {})) {
-  if (entry.resolved && !entry.resolved.startsWith("https://registry.npmjs.org/")) {
-    throw new Error(`${path || "lock root"} resolves outside the npm registry: ${entry.resolved}`);
+for (const [name, { resolution }] of Object.entries(lock.packages)) {
+  const { integrity, tarball, ...otherFields } = resolution;
+  if (!registryPackage.test(name) || !integrity || Object.keys(otherFields).length > 0) {
+    throw new Error(`${name} must have an integrity-verified registry resolution`);
+  }
+  if (tarball !== undefined && !tarball.startsWith("https://registry.npmjs.org/")) {
+    throw new Error(`${name} resolves outside the npm registry: ${tarball}`);
   }
 }
 

@@ -2,13 +2,13 @@
   "name": "llm-pit",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "npm@11.16.0",
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "node scripts/dev-server.mjs next dev",
     "build": "node scripts/generate-avatar-asset-versions.mjs && next build",
     "start": "node scripts/dev-server.mjs next start",
     "lint": "eslint",
-    "check:dependencies": "node scripts/check-dependency-sources.mjs && npm audit --audit-level=high",
+    "check:dependencies": "node scripts/check-dependency-sources.mjs && pnpm audit --audit-level=high",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/verify-provider-routing.mjs && vitest run",
     "test:e2e": "playwright test",
@@ -33,21 +33,7 @@
     "postcss": "^8.5.31",
     "tailwindcss": "^4",
     "typescript": "^6.0.3",
-    "vitest": "4.1.12"
-  },
-  "overrides": {
-    "eslint-plugin-react-hooks": {
-      ".": "7.0.1",
-      "zod": "4.6.6"
-    },
-    "source-map-js": "1.2.2",
-    "@next/eslint-plugin-next": {
-      "fast-glob": "npm:tinyglobby@0.2.15"
-    },
-    "fast-uri": "3.1.9",
-    "vite": "8.3.3",
-    "zod@>=4 <4.6.6": "4.6.6",
-    "glob@>=9 <14.0.2": "14.0.2",
-    "minimatch@>=7 <11.0.1": "11.0.1"
+    "vitest": "4.1.12",
+    "js-yaml": "4.3.2"
   }
 }

@@ -74,4 +74,4 @@ logs/
 next-env.d.ts
 
 /.internal/
-/.runbox.yaml
+/.tsconfig.agent-vault-*.json

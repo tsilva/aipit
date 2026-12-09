@@ -2,9 +2,9 @@
 
 ## Development Commands
 
-- `npm run dev -- --port auto` — Start Next.js on an available port
-- `npm run build` — Production build
-- `npm run lint` — Run ESLint
+- `pnpm dev --port auto` — Start Next.js on an available port
+- `pnpm build` — Production build
+- `pnpm lint` — Run ESLint
 
 ## Architecture
 
