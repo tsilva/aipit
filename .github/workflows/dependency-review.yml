@@ -20,12 +20,4 @@ jobs:
 
   dependency-review:
     name: Dependency review
-    needs: review-dependencies
-    if: ${{ always() }}
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Require successful dependency review
-        env:
-          REVIEW_RESULT: ${{ needs.review-dependencies.result }}
-        run: test "$REVIEW_RESULT" = success
+    uses: tsilva/.github/.github/workflows/dependency-review.yml@main
