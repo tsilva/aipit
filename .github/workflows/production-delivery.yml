@@ -20,70 +20,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  checks:
-    name: Verify the exact Production CI run
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-        github.event.workflow_run.repository.id == github.repository_id &&
-        github.event.workflow_run.head_repository.id == github.repository_id))
-    permissions:
-      contents: read
-      actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@0838d117e99dd59e0b4c6cf1764ddbb949bb0415
-    with:
-      verify-caller-boundaries: false
-
-  secrets:
-    needs: checks
-    name: Check committed secrets before production delivery
-    uses: ./.github/workflows/secret-scanning.yml
-
-  deliver:
-    needs: secrets
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-        github.event.workflow_run.repository.id == github.repository_id &&
-        github.event.workflow_run.head_repository.id == github.repository_id))
+  production:
+    name: Production
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-runtime-sync.yml@main
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-
-  publish:
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    needs: deliver
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_sha == github.sha &&
-        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
-        github.event.workflow_run.repository.id == github.repository_id &&
-        github.event.workflow_run.head_repository.id == github.repository_id))
-    uses: tsilva/.github/.github/workflows/production-sentry-fleet-prebuilt.yml@f201aa52fd38341a442cfd57744129c4dfc2114e
+    uses: tsilva/.github/.github/workflows/production-prebuilt-pipeline.yml@main
     with:
       project_id: prj_IQMwNukbxGXroHZESU9IbDFJbkQN
       project_name: aipit
@@ -91,6 +34,6 @@ jobs:
       public_environment: '["NEXT_PUBLIC_GA_MEASUREMENT_ID","NEXT_PUBLIC_SENTRY_DSN","NEXT_PUBLIC_SITE_URL"]'
       inject_browser_maps: true
       next_server_maps: true
-      promote: ${{ !inputs.stage_prebuilt }}
+      stage_prebuilt: ${{ inputs.stage_prebuilt == true }}
     secrets:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
