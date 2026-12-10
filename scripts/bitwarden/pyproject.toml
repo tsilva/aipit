@@ -6,6 +6,6 @@ dependencies = ["bitwarden-sdk==2.1.0"]
 
 [tool.uv]
 package = false
-exclude-newer = "7 days"
+exclude-newer = "24 hours"
 constraint-dependencies = ["mistralai!=2.4.6", "guardrails-ai!=0.10.1"]
 no-build = true

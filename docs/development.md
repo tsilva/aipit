@@ -12,7 +12,7 @@ pnpm install --frozen-lockfile
 pnpm dev --port auto
 ```
 
-Use `pnpm install --frozen-lockfile` for the committed lockfile and `pnpm install` when intentionally updating dependencies. `pnpm-workspace.yaml` requires a seven-day minimum release age, blocks exotic transitive sources, and disables installation lifecycle scripts. CI installs the Playwright browser explicitly.
+Use `pnpm install --frozen-lockfile` for the committed lockfile and `pnpm install` when intentionally updating dependencies. `pnpm-workspace.yaml` requires a 24-hour minimum release age, blocks exotic transitive sources, and disables installation lifecycle scripts. CI installs the Playwright browser explicitly.
 
 Debates use the server’s configured model provider. Personal OpenRouter keys are no longer accepted or saved. Same-origin checks, rate limits, model allowlisting, and payload caps apply to every request.
 

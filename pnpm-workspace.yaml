@@ -1,9 +1,6 @@
 minimumReleaseAge: 1440
 blockExoticSubdeps: true
 ignoreScripts: true
-# Preserve the approved exception for this exact security patch.
-minimumReleaseAgeExclude:
-  - source-map-js@1.2.2
 overrides:
   "eslint-plugin-react-hooks": "7.0.1"
   "eslint-plugin-react-hooks>zod": "4.6.6"
