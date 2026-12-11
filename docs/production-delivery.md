@@ -5,7 +5,7 @@ webpack tree-shaking option and Next.js compiler definition for Turbopack. Error
 capture, tracing and Sentry Logs keep their existing runtime configuration.
 Rebuild without the debug-removal settings for internal SDK debugging.
 
-A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. That workflow is a single call to the shared `production-prebuilt-pipeline.yml`, which runs every stage below. After secret scanning, it calls the trusted workflow in public `tsilva/.github`, pinned to a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. A separate GitHub Actions job builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
+A successful `CI` completion for a push to `main` triggers `.github/workflows/production-delivery.yml` through `workflow_run`. After checking which files changed, the workflow calls the shared `production-prebuilt-pipeline.yml`, which runs every stage below. After secret scanning, it calls the trusted workflow in public `tsilva/.github`, pinned to a reviewed full commit SHA. The privileged job checks out only the shared implementation, rechecks the same latest main commit's already successful CI, and syncs its fixed Production allowlist. A separate GitHub Actions job builds the exact commit, stages its prebuilt artifact on Vercel, verifies that deployment, then promotes it to production. Vercel's automatic Git deployments remain disabled so they cannot race synchronization.
 
 Automatic delivery accepts only successful main-push CI from this repository,
 for the same SHA as the delivery run and the current head of `main`. The CI
@@ -64,3 +64,12 @@ Production delivery classifies public settings through the pinned `configNames` 
 Use **Actions → Production delivery → Run workflow → main** with **stage_prebuilt** selected to build and verify a Vercel deployment while production domains keep serving the live release. Leave the option clear for a production delivery.
 
 GitHub Actions seals the source maps from the exact Production build and removes them from the prebuilt deployment. The trusted shared upload job reads the central Sentry upload token from Infisical and confirms that Sentry processed the bundle before Production promotion. The build receives only public Sentry configuration.
+
+## Documentation-only changes
+
+CI still runs on `main`. Before automatic delivery, GitHub compares the candidate
+with the previous successful automatic run. Changes confined to Markdown under
+`docs/` and the root documentation files listed in the workflow skip deployment.
+The check considers both names of a renamed file. Mixed changes, missing history,
+divergent commits and comparisons of 300 or more files follow normal delivery.
+Manual and secret-change dispatches still require successful CI and bypass this filter.
