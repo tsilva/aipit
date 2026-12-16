@@ -74,7 +74,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-prebuilt-pipeline.yml@main
+    uses: tsilva/.github/.github/workflows/production-prebuilt-pipeline.yml@a160737d516e003eb882635058702e6ee89abce1
     with:
       project_id: prj_IQMwNukbxGXroHZESU9IbDFJbkQN
       project_name: aipit
