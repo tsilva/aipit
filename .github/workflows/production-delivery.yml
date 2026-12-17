@@ -74,7 +74,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/production-prebuilt-pipeline.yml@a160737d516e003eb882635058702e6ee89abce1
+    uses: tsilva/.github/.github/workflows/broker-pipeline.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
     with:
       project_id: prj_IQMwNukbxGXroHZESU9IbDFJbkQN
       project_name: aipit
@@ -83,5 +83,3 @@ jobs:
       inject_browser_maps: true
       next_server_maps: true
       stage_prebuilt: ${{ inputs.stage_prebuilt == true }}
-    secrets:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
