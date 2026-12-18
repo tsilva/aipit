@@ -14,10 +14,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: >-
+    dependency-review-${{ github.event_name }}-${{ github.event_name == 'pull_request' &&
+    github.run_attempt == 1 && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
+
 jobs:
   review-dependencies:
     uses: tsilva/.github/.github/workflows/dependency-review.yml@main
 
+  # Preserve both check names while running the same dependency comparison once.
   dependency-review:
-    name: Dependency review
-    uses: tsilva/.github/.github/workflows/dependency-review.yml@main
+    name: Dependency review / Review dependency changes
+    needs: review-dependencies
+    if: ${{ always() }}
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require successful dependency review
+        env:
+          REVIEW_RESULT: ${{ needs.review-dependencies.result }}
+        run: test "$REVIEW_RESULT" = success
