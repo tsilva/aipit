@@ -1,12 +1,19 @@
 name: Production delivery
+run-name: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) && 'Audit public HTML cache' || 'Production delivery' }}
 
 on:
+  schedule:
+    - cron: '43 4 * * *'
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
     inputs:
+      cache_audit:
+        description: Check public delivery without publishing
+        type: boolean
+        default: false
       stage_prebuilt:
         description: Stage and verify a GitHub-built artifact without changing production domains
         type: boolean
@@ -16,14 +23,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-secret-delivery
+  group: ${{ (github.event_name == 'schedule' || inputs.cache_audit == true) && 'cache-audit' || 'production-secret-delivery' }}
   cancel-in-progress: false
 
 jobs:
+  cache:
+    needs: changes
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || inputs.cache_audit == true ||
+       (needs.changes.result == 'success' && needs.changes.outputs.docs_only != 'true' && !inputs.stage_prebuilt))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    with:
+      audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
+
   changes:
     name: Check for documentation-only changes
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && !inputs.cache_audit) ||
       (github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -66,20 +87,92 @@ jobs:
             echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  production:
+  checks:
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
-    name: Production
+    name: Verify the exact Production CI run
+    # Every gate reads the caller's own event; reusable workflows inherit it.
+    if: >-
+      needs.changes.outputs.docs_only != 'true' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.cache_audit) ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
+    permissions:
+      contents: read
+      actions: read
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    with:
+      verify-caller-boundaries: false
+
+  secrets:
+    needs: checks
+    name: Check committed secrets before production delivery
+    permissions:
+      contents: read
+    uses: tsilva/.github/.github/workflows/secret-scanning.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    with:
+      reviewed_fixtures: false
+
+  deliver:
+    needs: secrets
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.cache_audit) ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
     permissions:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/broker-pipeline.yml@05a452b5f5ca0ad5fff9d41779aa242144094385
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
     with:
+      operation: sync
+
+  publish:
+    needs: deliver
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.cache_audit) ||
+       (github.event_name == 'workflow_run' && github.event.action == 'completed' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+        github.event.workflow_run.repository.id == github.repository_id &&
+        github.event.workflow_run.head_repository.id == github.repository_id))
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    # Pinned: its Sentry upload job logs in to Infisical with this exact revision.
+    uses: tsilva/.github/.github/workflows/broker-next.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    with:
+      cache-contract: true
+      full-handoff: true
       project_id: prj_IQMwNukbxGXroHZESU9IbDFJbkQN
       project_name: aipit
       production_domains: '["aipit.tsilva.eu"]'
       public_environment: '["NEXT_PUBLIC_GA_MEASUREMENT_ID","NEXT_PUBLIC_SENTRY_DSN","NEXT_PUBLIC_SITE_URL"]'
-      inject_browser_maps: true
-      next_server_maps: true
-      stage_prebuilt: ${{ inputs.stage_prebuilt == true }}
+      promote: ${{ !inputs.stage_prebuilt }}
+
+  invalidate:
+    needs: publish
+    if: >-
+      !cancelled() && !inputs.stage_prebuilt && !inputs.cache_audit &&
+      (needs.publish.result == 'success' || needs.publish.result == 'failure')
+    permissions:
+      actions: read
+      id-token: write
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
