@@ -37,7 +37,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
     with:
       audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
 
@@ -105,7 +105,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
     with:
       verify-caller-boundaries: false
 
@@ -114,7 +114,7 @@ jobs:
     name: Check committed secrets before production delivery
     permissions:
       contents: read
-    uses: tsilva/.github/.github/workflows/secret-scanning.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/secret-scanning.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
     with:
       reviewed_fixtures: false
 
@@ -135,7 +135,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
     with:
       operation: sync
 
@@ -157,7 +157,7 @@ jobs:
       actions: read
       id-token: write
     # Pinned: its Sentry upload job logs in to Infisical with this exact revision.
-    uses: tsilva/.github/.github/workflows/broker-next.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/broker-next.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
     with:
       cache-contract: true
       full-handoff: true
@@ -175,4 +175,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@f2c782e1a8c4291933a5a989c83bb5a3f23b23cc
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@f202c7b46fa13a9e0ce629986ef35ef3db72a2e6
