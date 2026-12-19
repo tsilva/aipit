@@ -6,6 +6,13 @@
   <!-- repo-tagline:end -->
 </p>
 
+<p align="center">
+  <a href="https://github.com/tsilva/aipit/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/aipit/ci.yml?branch=main&amp;label=CI" alt="CI workflow status on main" /></a>
+  <a href="https://github.com/tsilva/aipit/actions/workflows/production-delivery.yml?query=branch%3Amain"><img src="https://img.shields.io/github/actions/workflow/status/tsilva/aipit/production-delivery.yml?branch=main&amp;label=Deploy" alt="Production delivery workflow status on main" /></a>
+  <a href="https://github.com/tsilva/aipit/blob/main/docs/development.md"><img src="https://img.shields.io/badge/Node.js-%5E20.19%20or%20%E2%89%A522.12-blue" alt="Node.js ^20.19 or ≥22.12" /></a>
+  <a href="https://github.com/tsilva/aipit/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue" alt="MIT license" /></a>
+</p>
+
 The AI Pit stages a debate between AI personas. Choose a topic, a moderator,
 and up to three debaters. Follow their opening statements, rounds, and final
 synthesis.
