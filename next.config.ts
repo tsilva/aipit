@@ -52,7 +52,7 @@ const contentSecurityPolicy = [
   `font-src 'self'${assetSource} https://fonts.gstatic.com`,
   `style-src 'self'${assetSource} 'unsafe-inline' https://fonts.googleapis.com`,
   `script-src 'self'${assetSource} 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/`,
-  `connect-src ${getAllowedConnectSources()}`,
+  `connect-src ${getAllowedConnectSources()}${assetSource}`,
   "frame-src 'self'",
   "worker-src 'self' blob:",
   isProduction ? "upgrade-insecure-requests" : "",
