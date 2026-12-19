@@ -4,6 +4,8 @@ import { GEO_COUNTRY_COOKIE, readCountryCodeFromHeaders } from "@/lib/region";
 
 export function middleware(request: NextRequest) {
   const response = NextResponse.next();
+  // The legal page is identical in every country and must never set a shared cookie.
+  if (request.nextUrl.pathname === "/legal") return response;
   const countryCode = readCountryCodeFromHeaders(request.headers);
 
   if (countryCode) {

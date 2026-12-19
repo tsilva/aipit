@@ -41,6 +41,7 @@ function getAllowedConnectSources(): string {
   return Array.from(connectSources).join(" ");
 }
 
+const assetSource = process.env.NEXT_R2 === "true" ? " https://assets-aipit.tsilva.eu/site-assets/next/_next/static/" : "";
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -48,9 +49,9 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "object-src 'none'",
   "img-src 'self' data: blob: https:",
-  "font-src 'self' https://fonts.gstatic.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com",
+  `font-src 'self'${assetSource} https://fonts.gstatic.com`,
+  `style-src 'self'${assetSource} 'unsafe-inline' https://fonts.googleapis.com`,
+  `script-src 'self'${assetSource} 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/`,
   `connect-src ${getAllowedConnectSources()}`,
   "frame-src 'self'",
   "worker-src 'self' blob:",
@@ -76,6 +77,9 @@ const useVaultTsconfig = process.env.NODE_ENV === "development" && !process.env.
   && typeof vaultTsconfig === "string" && /^\.tsconfig\.runbox-[0-9]+\.json$/.test(vaultTsconfig);
 
 const nextConfig: NextConfig = {
+  ...(process.env.NEXT_R2 === "true"
+    ? { assetPrefix: "https://assets-aipit.tsilva.eu/site-assets/next" }
+    : {}),
   productionBrowserSourceMaps: handoffSourceMaps,
   compiler: {
     ...(isProduction ? { define: { __SENTRY_DEBUG__: false } } : {}),

@@ -73,3 +73,15 @@ with the previous successful automatic run. Changes confined to Markdown under
 The check considers both names of a renamed file. Mixed changes, missing history,
 divergent commits and comparisons of 300 or more files follow normal delivery.
 Manual and secret-change dispatches still require successful CI and bypass this filter.
+
+## Cloudflare delivery
+
+The public page allowlist is `/legal`. Use a 24-hour Cloudflare
+lifetime with browser revalidation only after enabling the shared cache contract.
+Keep the location-dependent homepage, signed shares, live debate requests and API routes outside shared caching.
+
+Keep local and initial builds on the origin. Only the registered publisher sets
+`NEXT_R2=true` to serve immutable Next bundles from `https://assets-aipit.tsilva.eu`.
+Verify the staged release and every published object before promotion. After
+promotion or rollback, purge only the application hostname and check the new
+release marker, cache hits, asset URLs and private request bypasses.

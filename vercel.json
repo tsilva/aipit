@@ -1,5 +1,20 @@
 {
   "git": {
     "deploymentEnabled": false
-  }
+  },
+  "headers": [
+    {
+      "source": "/legal",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://assets-aipit.tsilva.eu>; rel=preconnect; crossorigin"
+        },
+        {
+          "key": "Cloudflare-CDN-Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
+  ]
 }
