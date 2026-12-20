@@ -37,7 +37,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/cache-contract.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/cache-contract.yml@e71116ed5867caa6f424a642af8f25838f486767
     with:
       audit: ${{ github.event_name == 'schedule' || inputs.cache_audit == true }}
 
@@ -58,34 +58,16 @@ jobs:
       actions: read
       contents: read
     outputs:
-      docs_only: ${{ steps.diff.outputs.docs_only }}
+      docs_only: ${{ steps.diff.outputs.skip_delivery }}
     steps:
-      - name: Compare with the last successful automatic delivery
+      - name: Compare with the last confirmed promotion
         id: diff
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then exit 0; fi
-          repo="repos/$GITHUB_REPOSITORY"
-          runs="$repo/actions/workflows/production-delivery.yml/runs"
-          # Keep delivery enabled if history is unavailable or the comparison could be incomplete.
-          if base=$(gh api "$runs?event=workflow_run&branch=main&status=success&per_page=20" |
-              jq -r --argjson run "$GITHUB_RUN_NUMBER" --arg head "$GITHUB_SHA" '
-                first(.workflow_runs[] | select(.run_number < $run and .head_sha != $head) | .head_sha) // empty') &&
-             [[ "$base" =~ ^[0-9a-f]{40}$ ]] &&
-             gh api "$repo/compare/$base...$GITHUB_SHA" |
-              jq -e --arg base "$base" '
-                def doc:
-                  test("^docs/.+[.]md\\z") or
-                  test("^(README|CONTRIBUTING|CHANGELOG|CODE_OF_CONDUCT|SECURITY|AGENTS|CLAUDE|SPECS|RELEASE_CHECKLIST|DESIGN_SYSTEM|CONTEXT|PLAN)[.]md\\z");
-                .status == "ahead" and .merge_base_commit.sha == $base and
-                (.files | type == "array" and length > 0 and length < 300 and
-                  all(.[]; (.filename | doc) and ((.previous_filename // .filename) | doc)))' >/dev/null
-          then
-            echo "docs_only=true" >> "$GITHUB_OUTPUT"
-            echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
-          fi
+        uses: tsilva/.github/.github/actions/r2-prebuilt/changes@e71116ed5867caa6f424a642af8f25838f486767
+        with:
+          docs-only: 'true'
+      - name: Record intentional delivery skip
+        if: steps.diff.outputs.skip_delivery == 'true'
+        run: echo "Only documentation changed. Skipping automatic delivery." >> "$GITHUB_STEP_SUMMARY"
 
   checks:
     needs: changes
@@ -105,7 +87,7 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: tsilva/.github/.github/workflows/production-ci-check.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/production-ci-check.yml@e71116ed5867caa6f424a642af8f25838f486767
     with:
       verify-caller-boundaries: false
 
@@ -114,7 +96,7 @@ jobs:
     name: Check committed secrets before production delivery
     permissions:
       contents: read
-    uses: tsilva/.github/.github/workflows/secret-scanning.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/secret-scanning.yml@e71116ed5867caa6f424a642af8f25838f486767
     with:
       reviewed_fixtures: false
 
@@ -135,7 +117,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e71116ed5867caa6f424a642af8f25838f486767
     with:
       operation: sync
 
@@ -157,7 +139,7 @@ jobs:
       actions: read
       id-token: write
     # Pinned: its Sentry upload job logs in to Infisical with this exact revision.
-    uses: tsilva/.github/.github/workflows/broker-next.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/broker-next.yml@e71116ed5867caa6f424a642af8f25838f486767
     with:
       cache-contract: true
       full-handoff: true
@@ -175,4 +157,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@49a12c42579682db8ed2978388d6a6cb8c3405f5
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e71116ed5867caa6f424a642af8f25838f486767
