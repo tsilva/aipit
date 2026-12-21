@@ -157,4 +157,4 @@ jobs:
     permissions:
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/refresh-public-pages.yml@0fe5660cbfb9aa3b9f701ea30fbdc08b6e043416
