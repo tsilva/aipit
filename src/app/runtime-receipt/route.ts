@@ -7,7 +7,7 @@ import { readTelemetryConsentFromHeaders } from "@/lib/telemetry-consent";
 // authorize this fixed error. A signature is valid for one host and 45 seconds.
 const host = "aipit.tsilva.eu";
 const expires = Date.parse("2026-12-21T14:30:00Z");
-const publicKey = { kty: "OKP", crv: "Ed25519", x: "eSBaKhN6VzWGqMq1VbjEMMRXPgKXls41iTkbB-ybUz4" };
+const publicKey = { kty: "OKP", crv: "Ed25519", x: "q9N3I6CPKhKqncgsWTy3v6skFmhT1PKFsC479utvPzo" };
 
 function authorized(headers: Headers, path: string) {
   const now = Date.now();
