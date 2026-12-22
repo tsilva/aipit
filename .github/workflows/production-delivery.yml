@@ -117,7 +117,7 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/vercel-fleet.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       operation: sync
 
@@ -139,7 +139,7 @@ jobs:
       actions: read
       id-token: write
     # Pinned: its Sentry upload job logs in to Infisical with this exact revision.
-    uses: tsilva/.github/.github/workflows/broker-next.yml@e71116ed5867caa6f424a642af8f25838f486767
+    uses: tsilva/.github/.github/workflows/broker-next.yml@e7832a2bc5ea79017e7bd51fa776a5fdfdc9ac7b
     with:
       cache-contract: true
       full-handoff: true
