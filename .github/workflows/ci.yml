@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: tsilva/.github/.github/actions/setup-node-pnpm@0838d117e99dd59e0b4c6cf1764ddbb949bb0415
+      - uses: tsilva/.github/.github/actions/setup-node-pnpm@c73183789a39ae9cb2543ae5c3059c8cbe64121a
         with:
           node-version: "20"
           cache-dependency-path: pnpm-lock.yaml
