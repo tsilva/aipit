@@ -29,39 +29,6 @@
   },
   "assets": [
     {
-      "key": "logo-source",
-      "kind": "source",
-      "target": "shared",
-      "strategy": "generated_chroma_key_removed",
-      "path": "sources/logo-source.png",
-      "size": [
-        1254,
-        1254
-      ]
-    },
-    {
-      "key": "icon-source",
-      "kind": "source",
-      "target": "shared",
-      "strategy": "generated_chroma_key_removed",
-      "path": "sources/icon-source.png",
-      "size": [
-        1254,
-        1254
-      ]
-    },
-    {
-      "key": "social-source",
-      "kind": "source",
-      "target": "web-seo",
-      "strategy": "generated",
-      "path": "sources/social-source.png",
-      "size": [
-        1731,
-        909
-      ]
-    },
-    {
       "key": "logo",
       "kind": "logo",
       "target": "shared",

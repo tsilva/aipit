@@ -85,3 +85,11 @@ Keep local and initial builds on the origin. Only the registered publisher sets
 Verify the staged release and every published object before promotion. After
 promotion or rollback, purge only the application hostname and check the new
 release marker, cache hits, asset URLs and private request bypasses.
+
+## Brand artwork
+
+Keep the original brand PNGs in `image-assets/sources/` and their SHA-256 hashes in
+`image-assets/provenance.json`. Verify those hashes before regenerating exports.
+Keep only the browser exports and supporting metadata in `public/brand/`.
+After deployment, check that Vercel Resources lists the generated icons and
+social image and contains no PNGs under `/brand/sources/`.

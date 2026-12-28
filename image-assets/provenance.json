@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "profiles": [],
+  "sources": [
+    {
+      "path": "image-assets/sources/icon-source.png",
+      "sha256": "c68abe46d7e2c9c93a333d98c8442dbf52f29e2270ce13845afd329b0771d663",
+      "target": "shared",
+      "strategy": "generated_chroma_key_removed",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "image-assets/sources/logo-source.png",
+      "sha256": "b4e3e5bf564c5bad8da825e01ea6a4609c503525f6351f20384d2daeca8d157c",
+      "target": "shared",
+      "strategy": "generated_chroma_key_removed",
+      "size": [
+        1254,
+        1254
+      ]
+    },
+    {
+      "path": "image-assets/sources/social-source.png",
+      "sha256": "50d80bc5d0a65ec917ab05d5e119f74835429f807796f874e5b1b3d53079f771",
+      "target": "web-seo",
+      "strategy": "generated",
+      "size": [
+        1731,
+        909
+      ]
+    }
+  ],
+  "exports": []
+}
