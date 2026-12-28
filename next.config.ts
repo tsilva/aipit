@@ -78,8 +78,13 @@ const useVaultTsconfig = process.env.NODE_ENV === "development" && !process.env.
 
 const nextConfig: NextConfig = {
   ...(process.env.NEXT_R2 === "true"
-    ? { assetPrefix: "https://assets-aipit.tsilva.eu/site-assets/next" }
+    ? {
+        assetPrefix: "https://assets-aipit.tsilva.eu/site-assets/next",
+        deploymentId: process.env.VERCEL_DEPLOYMENT_ID,
+      }
     : {}),
+  // Prebuilt functions receive the release ID during the build.
+  experimental: { runtimeServerDeploymentId: false },
   productionBrowserSourceMaps: handoffSourceMaps,
   compiler: {
     ...(isProduction ? { define: { __SENTRY_DEBUG__: false } } : {}),

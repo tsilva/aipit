@@ -86,6 +86,15 @@ Verify the staged release and every published object before promotion. After
 promotion or rollback, purge only the application hostname and check the new
 release marker, cache hits, asset URLs and private request bypasses.
 
+## Prebuilt server functions
+
+The hosted build embeds the release ID from `VERCEL_DEPLOYMENT_ID`. Vercel
+functions must start without `NEXT_DEPLOYMENT_ID` in the runtime environment.
+The build checks the final server configuration and rejects an incorrect
+release ID or runtime-only resolution. Verify that `/` renders the debate
+studio without shared caching after promotion and rollback. The cached
+`/legal` check alone cannot verify the dynamic homepage.
+
 ## Brand artwork
 
 Keep the original brand PNGs in `image-assets/sources/` and their SHA-256 hashes in

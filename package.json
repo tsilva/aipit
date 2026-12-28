@@ -5,7 +5,7 @@
   "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "node scripts/dev-server.mjs next dev",
-    "build": "node scripts/generate-avatar-asset-versions.mjs && next build",
+    "build": "node scripts/generate-avatar-asset-versions.mjs && next build && node scripts/check-function-build.mjs",
     "start": "node scripts/dev-server.mjs next start",
     "lint": "eslint",
     "check:dependencies": "node scripts/check-dependency-sources.mjs && pnpm audit --audit-level=high",
